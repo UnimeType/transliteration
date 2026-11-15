@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unimetype-translit"
+version = "2.6.0"
+description = "Reference client, unimetype-convert-short-v3 protocol builder, and local runtime launchers for UnimeType Transliteration 2.0 (0.8B / 4B / 9B) on-device IME engines."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "UnimeType", email = "support@unimetype.com" }]
+keywords = [
+  "ime",
+  "input-method",
+  "transliteration",
+  "pinyin",
+  "romaji",
+  "hinglish",
+  "arabizi",
+  "mlx",
+  "gguf",
+  "ollama",
+  "on-device-ai",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.optional-dependencies]
+mlx = ["mlx-lm>=0.21.0"]
+hf = ["huggingface_hub>=0.26.0"]
+
+[project.scripts]
+unimetype-translit = "unimetype_translit.cli:main"
+
+[project.urls]
+Homepage = "https://unimetype.com"
+Repository = "https://github.com/UnimeType/transliteration"
+Models = "https://huggingface.co/UnimeType"
+Playground = "https://huggingface.co/spaces/UnimeType/Transliteration-Playground"
+Documentation = "https://unimetype.com/docs/ai-service-models-and-credits"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Local model checkpoints & runtime caches
+models/
+*.gguf
+*.safetensors
+.hf_cache/
+eval/results_*.json
+
+# OS
+.DS_Store
+Thumbs.db
