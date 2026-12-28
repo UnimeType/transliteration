@@ -47,6 +47,15 @@ class ProtocolContractTests(unittest.TestCase):
 
     def test_model_auto_detection_matches_unimetype_clients(self) -> None:
         for valid_id in (
+            "transliteration-3.5-zh-4b",
+            "transliteration-3.5-zh-9b",
+            "transliteration-3.5-zh-4b-mlx",
+            "transliteration-3.5-zh-9b-mlx",
+            "UnimeType/Transliteration-3.5-zh-9B-GGUF",
+            "transliteration-3.0-0.8b",
+            "transliteration-3.0-2b",
+            "transliteration-3.0-4b",
+            "transliteration-3.0-9b",
             "transliteration-2.0-0.8b",
             "transliteration-2.0-4b",
             "transliteration-2.0-9b",

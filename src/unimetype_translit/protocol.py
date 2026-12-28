@@ -72,10 +72,17 @@ LANGUAGE_ALIASES: dict[str, str] = {
 }
 
 SHORT_PROTOCOL_MODEL_MARKERS: tuple[str, ...] = (
+    "transliteration-4.",
+    "transliteration-4-",
+    "transliteration-v4",
+    "transliteration-3.",
+    "transliteration-3-",
+    "transliteration-v3",
     "transliteration-2.",
     "transliteration-2-",
     "transliteration-v2",
     "transliteration-0.8b",
+    "transliteration-2b",
     "transliteration-4b",
     "transliteration-9b",
     "unimetype/transliteration-",
@@ -113,7 +120,7 @@ class LexiconEntry:
 
 @dataclass(frozen=True)
 class ConversionResult:
-    """Result returned by a local `Transliteration-2.0` OpenAI-compatible server."""
+    """Result returned by a local `Transliteration` OpenAI-compatible server."""
 
     output: str
     elapsed_ms: float
@@ -215,7 +222,7 @@ def build_short_protocol_message(
 
 
 def build_raw_chatml_prompt(wire_message: str) -> str:
-    """Format the exact non-thinking Qwen3.5 ChatML prompt used by `Transliteration-2.0` (`v2.6`)."""
+    """Format the exact non-thinking Qwen3.5 ChatML prompt used by `Transliteration` (`3.5-zh` / `3.0` / `2.0`)."""
     return (
         f"<|im_start|>user\n{wire_message}<|im_end|>\n"
         "<|im_start|>assistant\n<think>\n\n</think>\n\n"
@@ -291,7 +298,7 @@ class LocalTranslitClient:
             self.model = models[0]
             return models[0]
         raise RuntimeError(
-            f"No Transliteration-2.0 model auto-detected at {self.base_url}/models "
+            f"No Transliteration model auto-detected at {self.base_url}/models "
             f"(available: {models}). Pass --model explicitly."
         )
 

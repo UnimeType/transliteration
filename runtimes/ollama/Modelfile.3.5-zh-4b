@@ -1,0 +1,21 @@
+# Official Ollama Modelfile — UnimeType Transliteration 3.5 zh-en (4B · Ultra-Fast Chinese + English · Q4_K_M)
+# Usage:
+#   ollama create transliteration-3.5-zh-4b -f runtimes/ollama/Modelfile.3.5-zh-4b
+
+FROM hf.co/UnimeType/Transliteration-3.5-zh-4B-GGUF:Q4_K_M
+
+TEMPLATE """{{- range .Messages }}{{- if .Content }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}{{- end }}<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+
+PARAMETER temperature 0
+PARAMETER top_k 1
+PARAMETER num_ctx 2048
+PARAMETER num_predict 256
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"

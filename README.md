@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./assets/hero-editorial.png" alt="UnimeType Transliteration 2.0 — 12-Language On-Device IME Engine" width="100%" />
+  <img src="./assets/hero-editorial.png" alt="UnimeType Transliteration — On-Device IME Engines" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://github.com/UnimeType/transliteration/actions"><img src="https://github.com/UnimeType/transliteration/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-9%20Checkpoints%20(v2.6)-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
-  <a href="https://huggingface.co/spaces/UnimeType/Transliteration-Playground"><img src="https://img.shields.io/badge/Playground-Browser%20WASM%20%26%20Live%20Demo-515154?style=flat" alt="Playground" /></a>
+  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-3.5--zh%20%26%203.0%20Models-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
+  <a href="https://huggingface.co/spaces/UnimeType/Transliteration-Playground"><img src="https://img.shields.io/badge/Playground-Live%20GGUF%20%26%20Browser%20WASM-515154?style=flat" alt="Playground" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-6E6E73?style=flat" alt="License: Apache-2.0" /></a>
 </p>
 
@@ -15,37 +15,49 @@
 
 ---
 
-# UnimeType Transliteration 2.0 (`v2.6`)
+# UnimeType Transliteration (`3.5 zh-en` & `3.0`)
 
-Official local inference launchers, `unimetype-convert-short-v3` reference client, Ollama `Modelfile`s, and reproducible smoke evaluation suite for **UnimeType Transliteration 2.0** (`0.8B`, `4B`, and `9B`) — Apache-2.0 on-device input-method transliteration engines fine-tuned on `Qwen/Qwen3.5`.
+Official local inference launchers, `unimetype-convert-short-v3` reference client, Ollama `Modelfile`s, and reproducible smoke evaluation suite for **UnimeType Transliteration** — Apache-2.0 on-device input-method transliteration engines fine-tuned on unquantized BF16 `Qwen/Qwen3.5`:
 
-**[UnimeType](https://unimetype.com)** gives you **one keyboard for all your languages — no switching keyboards across apps or mid-sentence**. Keep a single clean ASCII keyboard so single-key shortcuts in **Figma, Photoshop, or Blender** never get eaten by an active IME, `\cite{}` commands and half-width math symbols in **Overleaf / LaTeX** stay intact, **WASD / Shift** controls in games never trigger a candidate bar, **WhatsApp / Excel** quotes and **WeChat / LINE** chats never land in the wrong input state, and **Terminal / IDE / Vim** commands run cleanly — then press **Caps Lock / Convert** to convert romanized text in place only when you want native script.
+- **`Transliteration 3.5 zh-en` (`4B` & `9B`, Latest)** — Dedicated **Chinese Pinyin + English** bilingual specialists. **`3.5-zh-9B`** reaches **`87.2%` (`231/265`, `0` damaged)** on `product-v2/chinese` (surpassing cloud `DeepSeek V4.1 Flash` at `84.5%`) and **`93.2%`** on `reconvert`; **`3.5-zh-4B`** runs `2×` faster (`P50 197 ms` on M5 Pro) and hits **`85.0%` (`51/60`)** on the blind real-world typing stress suite.
+- **`Transliteration 3.0` (`0.8B`, `2B`, `4B`, `9B`)** — **12-language / 13-mode** global IME family covering Chinese, Japanese (`natural` & `kana`), Hindi, Arabic, Russian, Greek, Vietnamese, Spanish, French, Portuguese, German, and Italian.
+
+**[UnimeType](https://unimetype.com)** gives you **one keyboard for all your languages — no switching keyboards across apps or mid-sentence**. Keep a single clean ASCII keyboard so single-key shortcuts in **Figma, Photoshop, or Blender** never get eaten by an active IME, `\cite{}` commands and half-width math symbols in **Overleaf / LaTeX** stay intact, **WASD / Shift** controls in games never trigger a candidate bar, **WhatsApp / Excel** quotes and **WeChat / LINE** chats never land in the wrong input state, and **Terminal / IDE / Vim** commands run cleanly — then press **Caps Lock / Convert** to convert phonetic drafts in place only when you want native script.
 
 ---
 
 ## Why Dedicated On-Device IME Weights?
 
-General-purpose chat LLMs require a 2,000–3,000 token system prompt to stop them from answering questions, translating inline English identifiers, or mangling URLs and code spans. On local hardware, pre-filling thousands of system tokens on every keystroke adds hundreds of milliseconds of latency.
+General-purpose chat LLMs require a 2,000–3,500 token system prompt to stop them from answering questions, translating inline English identifiers, or mangling URLs and code spans. On local hardware, pre-filling thousands of system tokens on every conversion adds hundreds of milliseconds of latency.
 
-**Transliteration 2.0 (`v2.6`)** compiles those conversion and boundary rules directly into the model weights:
+**UnimeType Transliteration** compiles those conversion and boundary rules directly into the model weights:
 
 - **`0` System-Prompt Tokens (`unimetype-convert-short-v3`)**: Accepts a compact single-line JSON user message with an empty system prompt and `temperature = 0`.
 - **Zero-Reasoning First-Token Latency**: Bakes `<|im_start|>assistant\n<think>\n\n</think>\n\n` directly into `chat_template.jinja` across MLX, Safetensors, and GGUF so converted text starts on token #1.
-- **12 Languages / 13 Output Modes**: **Chinese** (Pinyin), **Japanese** (Romaji → Kanji-Kana `natural` & `kana`-only), **Hindi** (Hinglish), **Arabic** (Arabizi), **Russian**, **Greek** (Greeklish), **Vietnamese** (Telex / toneless ASCII), **Spanish**, **French**, **Portuguese**, **German**, and **Italian** — always paired naturally with inline **English**.
-- **Strict Protected-Span Preservation**: Leaves inline English product/UI terms, `@handles`, `#issue` numbers, URLs, hex colors (`#FAF9F5`), file paths, CLI flags, and LaTeX commands (`\cite{...}`) untouched.
-- **Blind-Typing Typo Repair, Dynamic `lexicon`, & Closed-Set `reconvert`**: Recovers adjacent-key transpositions (`shujuuk` → `数据库`, `yanchanghiu` → `演唱会`, `yanuhuo` → `验货`), honors user glossary terms without false-positive homophone hijacking, and emits `UNIMETYPE_NO_ALTERNATIVE` when closed-set `reconvert` candidates are exhausted.
+- **Strict Protected-Span & Pangu Spacing Preservation (`0` Damaged Variants)**: Leaves inline English terms, `@handles`, `#issue` numbers, URLs, hex colors (`#FAF9F5`), file paths, CLI flags, Markdown numbered lists (`1. ...`), and LaTeX commands (`\cite{...}`) intact.
+- **Typo Repair, Personal `lexicon`, & Multi-Word `reconvert`**: Recovers adjacent-key transpositions and fuzzy Pinyin (`n/ng`, `z/zh`), honors user glossary terms without false-positive hijacking, and emits `UNIMETYPE_NO_ALTERNATIVE` when closed-set `reconvert` candidates are exhausted.
 
 ---
 
-## Official `v2.6` Open-Weight Checkpoints (Apache-2.0)
+## Official Open-Weight Checkpoints (Apache-2.0)
 
-All 9 official repositories are published on Hugging Face with immutable `v2.6` Git tags and SHA-256 manifests (`PROVENANCE.json` & `SHA256SUMS`):
+All repositories on Hugging Face ship with immutable Git tags and SHA-256 manifests (`PROVENANCE.json` & `SHA256SUMS`):
+
+### 1. Chinese + English Specialists — `Transliteration 3.5 zh-en` *(Latest · `v3.5-zh`)*
+
+| Tier & Highlights | Apple Silicon (`MLX 6-bit`) | PyTorch / vLLM (`BF16 Safetensors`) | `llama.cpp` / Ollama / LM Studio (`GGUF`) |
+| --- | --- | --- | --- |
+| **`3.5-zh-9B`** · Flagship (`~5.7–7.3 GB`, `P50 401 ms`, **`87.2%` `pv2-zh` beats cloud DeepSeek**, `93.2%` reconvert) | [`Transliteration-3.5-zh-9B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.5-zh-4B`** · Ultra-fast (`~2.7–3.4 GB`, **`P50 197 ms`**, **`85.0%` blind stress60**, `7/15` dogfood traces) | [`Transliteration-3.5-zh-4B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
+
+### 2. 12-Language Global Family — `Transliteration 3.0` *(`v3.0`)*
 
 | Tier & Hardware Target | Apple Silicon (`MLX 6-bit`) | PyTorch / vLLM (`BF16 Safetensors`) | `llama.cpp` / Ollama / LM Studio (`GGUF`) |
 | --- | --- | --- | --- |
-| **`0.8B`** · Ultra-light laptops, mobile & browser WASM (`~0.6 GB`) | [`Transliteration-2.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-2.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-2.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-2.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`4B`** · Recommended everyday desktop IME (`~2.6–3.2 GB`) | [`Transliteration-2.0-4B`](https://huggingface.co/UnimeType/Transliteration-2.0-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-2.0-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-2.0-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`9B`** · Flagship local accuracy (`~5.7–6.8 GB`, beats cloud on Core-5) | [`Transliteration-2.0-9B`](https://huggingface.co/UnimeType/Transliteration-2.0-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-2.0-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-2.0-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-0.8B`** · Ultra-light laptops, mobile & browser WASM (`~0.6–0.8 GB`) | [`Transliteration-3.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-2B`** · Compact laptop IME (`~1.4–2.1 GB`) | [`Transliteration-3.0-2B`](https://huggingface.co/UnimeType/Transliteration-3.0-2B) | [`2B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-Safetensors) | [`2B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-4B`** · Recommended everyday 12-language desktop IME (`~2.7–3.5 GB`) | [`Transliteration-3.0-4B`](https://huggingface.co/UnimeType/Transliteration-3.0-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-9B`** · Flagship 12-language offline IME (`~5.7–7.5 GB`) | [`Transliteration-3.0-9B`](https://huggingface.co/UnimeType/Transliteration-3.0-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
 
 Try in browser without installing anything: **[UnimeType/Transliteration-Playground](https://huggingface.co/spaces/UnimeType/Transliteration-Playground)**.
 
@@ -60,47 +72,45 @@ git clone https://github.com/UnimeType/transliteration.git
 cd transliteration
 ```
 
-Every launcher below registers a model identifier containing `transliteration-2.0`, so the **[UnimeType Keyboard App](https://unimetype.com/download)** automatically enables the zero-prompt `unimetype-convert-short-v3` protocol when connected.
+Every launcher below registers a model identifier containing `transliteration-3.`, so the **[UnimeType Keyboard App](https://unimetype.com/download)** automatically enables the zero-prompt `unimetype-convert-short-v3` protocol (with syllable `seg` and `v4` Chinese word-lattice hints).
 
 ### 1. Ollama (`macOS` · `Windows` · `Linux`)
 
-Pulls `Q4_K_M` directly from Hugging Face and applies the official non-thinking ChatML `TEMPLATE` and stop tokens:
-
 ```bash
-./runtimes/ollama/register_ollama.sh 4b   # or 0.8b / 9b
+./runtimes/ollama/register_ollama.sh zh-9b  # Chinese+English flagship (or zh-4b)
+./runtimes/ollama/register_ollama.sh 4b     # 12-language everyday (or 0.8b / 2b / 9b)
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:11434/v1`
-- **Model ID**: `transliteration-2.0-4b`
+- **Model ID**: `transliteration-3.5-zh-9b` / `transliteration-3.5-zh-4b` / `transliteration-3.0-4b`
 
 ### 2. LM Studio (`MLX 6-bit` on Apple Silicon · `GGUF` on Windows/Linux)
 
-Automatically detects Apple Silicon (`arm64`) to pull the native `MLX 6-bit` checkpoint, or `GGUF` on x86_64/Linux/Windows:
-
 ```bash
-./runtimes/lmstudio/setup_lms.sh 4B       # or 0.8B / 9B
+./runtimes/lmstudio/setup_lms.sh zh-9B      # Chinese+English flagship (or zh-4B)
+./runtimes/lmstudio/setup_lms.sh 4B         # 12-language everyday (or 0.8B / 2B / 9B)
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:1234/v1`
-- **Model ID**: `unimetype/transliteration-2.0-4b`
+- **Model ID**: `transliteration-3.5-zh-9b-mlx` *(Apple Silicon)* or `transliteration-3.5-zh-9b` *(GGUF)*
 
 ### 3. Native Apple Silicon `mlx-lm` Server (Lightweight Zero-GUI Daemon)
 
 ```bash
-uv run --with mlx-lm python3 runtimes/mlx/serve_mlx.py --tier 4B --port 8080
+uv run --with mlx-lm python3 runtimes/mlx/serve_mlx.py --tier zh-9B --port 8080
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:8080/v1`
-- **Model ID**: `UnimeType/Transliteration-2.0-4B`
+- **Model ID**: `UnimeType/Transliteration-3.5-zh-9B`
 
 ### 4. `llama.cpp` (`llama-server` with `--reasoning off`)
 
 ```bash
-./runtimes/llamacpp/serve_llamacpp.sh 4B Q4_K_M 8080
+./runtimes/llamacpp/serve_llamacpp.sh zh-4B Q4_K_M 8080
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:8080/v1`
-- **Model ID**: `unimetype/transliteration-2.0-4b`
+- **Model ID**: `unimetype/transliteration-3.5-zh-4b`
 
 ---
 
@@ -109,7 +119,6 @@ uv run --with mlx-lm python3 runtimes/mlx/serve_mlx.py --tier 4B --port 8080
 The reference Python package in `src/unimetype_translit` uses only the Python standard library (`>= 3.10`) and automatically bypasses system HTTP proxies for `127.0.0.1` / `localhost`.
 
 ```bash
-# Optional editable install (exposes `unimetype-translit` command)
 pip install -e .
 
 # 1. Inspect running local servers & verify short-v3 model-name detection
@@ -127,10 +136,10 @@ PYTHONPATH=src python3 -m unimetype_translit.cli repl -l zh
 ### Wire Protocol Example (`curl`)
 
 ```bash
-curl --noproxy '*' http://127.0.0.1:11434/v1/chat/completions \
+curl --noproxy '*' http://127.0.0.1:1234/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "transliteration-2.0-4b",
+    "model": "transliteration-3.5-zh-4b-mlx",
     "temperature": 0,
     "max_tokens": 256,
     "messages": [
@@ -142,65 +151,35 @@ curl --noproxy '*' http://127.0.0.1:11434/v1/chat/completions \
   }'
 ```
 
-See **[`docs/PROTOCOL.md`](./docs/PROTOCOL.md)** for the full `unimetype-convert-short-v3` JSON specification (`japanese_output_style`, `rejected_outputs`, `lexicon`, `<` `\u003c` escaping, and `UNIMETYPE_NO_ALTERNATIVE`), and **[`examples/`](./examples/)** for standalone Python and Node.js 20+ scripts.
+See **[`docs/PROTOCOL.md`](./docs/PROTOCOL.md)** for the full `unimetype-convert-short-v3` JSON specification and **[`examples/`](./examples/)** for standalone Python and Node.js 20+ scripts.
 
 ---
 
-## Evaluation & Local Smoke Benchmark
+## Verified Benchmarks
 
-### 1. Held-Out Multi-Suite Evaluation (`v2.6` Offline vs. Cloud Baseline)
+### 1. Chinese + English 6-Suite Benchmark (`Transliteration 3.5 zh-en` vs. `3.0` & Cloud)
 
-All `v2.6` local models run with **`0` system-prompt tokens** (`temperature = 0`), compared head-to-head against UnimeType's cloud baseline (`DeepSeek V4.1 Flash` paired with its ~2,800-token production system prompt). Zero sentence or OOD probe overlap (`0.00%`) exists between training data and any evaluation suite:
+Evaluated deterministically (`temperature = 0`, `0` system-prompt tokens, Apple M5 Pro `MLX 6-bit`, `0.00%` train/eval overlap):
 
-| Model / Tier | System Prompt | `708` Shared Suite | `Core-5` (`773` Cases) | 12-Language / 13-Mode (`1,573` Cases) | `Dogfood-30` Real Pain Points | `OOD-Unseen-20` Typo Probe Repair |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **`DeepSeek V4.1 Flash` (Cloud)** | ~2,800 tok | 90.82% | 90.30% | **93.20%** | **76.7%** | **90.0%** (18/20) |
-| **`Transliteration-2.0-0.8B` (`v2.6`)** | **0 tok** | 72.32% | 71.15% | 69.99% | 36.7% | 45.0% (9/20) |
-| **`Transliteration-2.0-4B` (`v2.6`)** | **0 tok** | 89.12% | 87.45% | 88.11% | 56.7% | 75.0% (15/20) |
-| **`Transliteration-2.0-9B` (`v2.6`)** | **0 tok** | **92.09%** (`+1.27 pp`) | **90.94%** (`+0.64 pp`) | 91.54% | **76.7%** (`= cloud`) | **90.0%** (18/20, `= cloud`) |
+| Model | P50 Latency | `product-v2/zh` (`/265`) | `pv2 real` (`/55`) | Damaged | `blind_268` Exact / Loose | `reconvert` (`/59`) | `lexicon` (`/13`) | `zh_real_stress_60` | `jianpin_72` | `trace_15` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Kimi K3.1 Pro** *(Cloud)* | `555 ms` | **92.8%** (`246`) | **39/55** | 0 | **97.0%** (`260`) / — | — | — | — | **91.7%** (`66`) | 2/15 |
+| **DeepSeek V4.1 Flash** *(Cloud)* | `399 ms` | 84.5% (`224`) | 31/55 | 0 | — | — | — | — | 72.2% (`52`) | — |
+| `Transliteration-3.0-4B` *(12-lang)* | `255 ms` | 67.5% (`179`) | — | 0 | 81.0% / 87.7% | — | — | 70.0% (`42`) | 30.6% (`22`) | 4/15 |
+| `Transliteration-3.0-9B` *(12-lang)* | `388 ms` | 71.7% (`190`) | 27/55 | 0 | 83.2% / 89.6% | — | — | — | 33.3% (`24`) | 1/15 |
+| **`Transliteration-3.5-zh-4B`** | **`197 ms`** | 82.3% (`218`) | 30/55 | **0** | 86.2% / 87.7% | 84.7% (`50`) | 84.6% (`11`) | **85.0%** (`51`) | 58.3% (`42`) | **7/15** |
+| **`Transliteration-3.5-zh-9B`** | `401 ms` | **87.2%** (`231`) | **38/55** | **0** | **89.2% / 89.9%** | **93.2%** (`55`) | **92.3%** (`12`) | 76.7% (`46`) | 55.6% (`40`) | 3/15 |
 
-### 2. Run the Included 60-Case Real-World Smoke Suite on Your Own Hardware
+### 2. Local 60-Case Smoke Eval (`eval/smoke_60.jsonl`)
 
-[`eval/smoke_60.jsonl`](./eval/smoke_60.jsonl) contains **60 hand-authored `1 native language + English` scenarios** spanning **Design (`Figma / Blender / Photoshop`)**, **Academic Research (`Overleaf / LaTeX / arXiv`)**, **Cross-Border Operations (`WhatsApp / Excel SKU / FOB`)**, **Everyday Messaging**, **Engineering Boundaries**, **Adjacent-Key Typo Repair**, **Dynamic `lexicon`**, and **`reconvert` Homophone Cycling** across all 12 languages / 13 modes:
+Run the included 12-language 60-case benchmark directly against your local runtime:
 
 ```bash
-python3 eval/eval_local.py --base-url http://127.0.0.1:11434/v1 --model transliteration-2.0-4b
-```
-
-Reference Apple Silicon (`mlx-lm`) measurements on `eval/smoke_60.jsonl`:
-
-| Local Checkpoint | Normalized Accuracy | Protected-Span Preservation (`99` Spans) | P50 Latency | P95 Latency |
-| --- | ---: | ---: | ---: | ---: |
-| **`Transliteration-2.0-0.8B`** (`MLX 6-bit`) | 40.0% | 97.0% (`96/99`) | **98 ms** | 145 ms |
-| **`Transliteration-2.0-4B`** (`MLX 6-bit`) | 75.0% | **100.0%** (`99/99`) | **376 ms** | 533 ms |
-| **`Transliteration-2.0-9B`** (`MLX 4-bit`) | **78.3%** | **100.0%** (`99/99`) | **722 ms** | 1,046 ms |
-
----
-
-## Repository Layout
-
-```text
-transliteration/
-├── docs/
-│   ├── PROTOCOL.md              # Formal `unimetype-convert-short-v3` wire specification
-│   └── UNIMETYPE_SETUP.md       # Step-by-step UnimeType desktop BYOK / local setup guide
-├── eval/
-│   ├── smoke_60.jsonl           # 60 real-world bilingual blind-typing test cases (12 languages / 13 modes)
-│   └── eval_local.py            # Self-contained accuracy, span-safety, & P50/P95 latency runner
-├── examples/
-│   ├── quickstart_python.py     # Zero-dependency Python example (convert, lexicon, reconvert)
-│   └── quickstart_node.mjs      # Zero-dependency Node.js 20+ fetch example
-├── runtimes/
-│   ├── llamacpp/                # `llama-server` launcher (`--reasoning off`)
-│   ├── lmstudio/                # `lms` CLI setup (auto-picks MLX on Apple Silicon, GGUF elsewhere)
-│   ├── mlx/                     # Lightweight Apple Silicon OpenAI-compatible `mlx-lm` server
-│   └── ollama/                  # Official `Modelfile.{0.8b,4b,9b}` + one-command registration script
-├── src/unimetype_translit/      # Pure-stdlib Python protocol builder, HTTP client, & CLI (`doctor`, `repl`)
-└── tests/                       # Contract tests for wire formatting, model detection, & dataset schema
+python3 eval/eval_local.py --base-url http://127.0.0.1:1234/v1 --model transliteration-3.5-zh-4b-mlx
 ```
 
 ---
 
 ## License
 
-Code, `Modelfile`s, protocol specifications, and evaluation scripts in this repository—along with all 9 official `UnimeType/Transliteration-2.0` checkpoints on Hugging Face—are licensed under **[Apache License 2.0](./LICENSE)**.
+Apache License 2.0 — see [`LICENSE`](./LICENSE).

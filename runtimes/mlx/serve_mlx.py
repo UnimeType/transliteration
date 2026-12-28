@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""OpenAI-compatible Apple Silicon MLX server for UnimeType Transliteration 2.0 (`v2.6`).
+"""OpenAI-compatible Apple Silicon MLX server for UnimeType Transliteration (`3.5 zh-en` & `3.0`).
 
-Runs `UnimeType/Transliteration-2.0-{0.8B,4B,9B}` MLX 6-bit checkpoints locally on `127.0.0.1`
-with greedy decoding (`temp=0.0`) and automatic `unimetype-convert-short-v3` model aliasing.
+Runs `UnimeType/Transliteration-3.5-zh-{4B,9B}` or `UnimeType/Transliteration-3.0-{0.8B,2B,4B,9B}`
+MLX 6-bit checkpoints locally on `127.0.0.1` with greedy decoding (`temp=0.0`) and automatic
+`unimetype-convert-short-v3` model aliasing.
 
 Quickstart (with `uv`):
-    uv run --with mlx-lm python3 runtimes/mlx/serve_mlx.py --tier 4B --port 8080
+    uv run --with mlx-lm python3 runtimes/mlx/serve_mlx.py --tier zh-9B --port 8080
 """
 
 from __future__ import annotations
@@ -20,9 +21,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 TIER_REPOS: dict[str, str] = {
-    "0.8b": "UnimeType/Transliteration-2.0-0.8B",
-    "4b": "UnimeType/Transliteration-2.0-4B",
-    "9b": "UnimeType/Transliteration-2.0-9B",
+    "zh-4b": "UnimeType/Transliteration-3.5-zh-4B",
+    "3.5-zh-4b": "UnimeType/Transliteration-3.5-zh-4B",
+    "zh-9b": "UnimeType/Transliteration-3.5-zh-9B",
+    "3.5-zh-9b": "UnimeType/Transliteration-3.5-zh-9B",
+    "0.8b": "UnimeType/Transliteration-3.0-0.8B",
+    "2b": "UnimeType/Transliteration-3.0-2B",
+    "4b": "UnimeType/Transliteration-3.0-4B",
+    "9b": "UnimeType/Transliteration-3.0-9B",
 }
 
 
@@ -35,8 +41,8 @@ def _strip_stop(text: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Serve UnimeType Transliteration 2.0 MLX 6-bit on Apple Silicon.")
-    parser.add_argument("--tier", default="4B", help="Model size tier: 0.8B, 4B, or 9B (default: 4B)")
+    parser = argparse.ArgumentParser(description="Serve UnimeType Transliteration MLX 6-bit on Apple Silicon.")
+    parser.add_argument("--tier", default="zh-4B", help="Model tier: zh-4B, zh-9B (Chinese+English), or 0.8B, 2B, 4B, 9B (12-lang)")
     parser.add_argument("--model", default=None, help="Explicit Hugging Face repo ID or local MLX directory")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8080, help="Bind port (default: 8080)")
@@ -56,9 +62,9 @@ def main() -> int:
         tier_key = "0.8b"
     repo_id = args.model or TIER_REPOS.get(tier_key)
     if not repo_id:
-        raise SystemExit(f"Unknown --tier {args.tier!r}; choose 0.8B, 4B, or 9B, or pass --model.")
+        raise SystemExit(f"Unknown --tier {args.tier!r}; choose zh-4B, zh-9B, 0.8B, 2B, 4B, or 9B, or pass --model.")
 
-    public_model_id = repo_id if "transliteration" in repo_id.lower() else f"UnimeType/Transliteration-2.0-{args.tier}"
+    public_model_id = repo_id if "transliteration" in repo_id.lower() else f"UnimeType/Transliteration-3.5-{args.tier}"
 
     print(f"Loading MLX checkpoint: {repo_id} ...")
     t0 = time.perf_counter()
