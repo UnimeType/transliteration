@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/UnimeType/transliteration/actions"><img src="https://github.com/UnimeType/transliteration/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-3.5--zh%20与%203.0%20官方模型仓-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
+  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-3.5--zh%20与%203.4%20官方模型仓-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
   <a href="https://huggingface.co/spaces/UnimeType/Transliteration-Playground"><img src="https://img.shields.io/badge/在线试玩-GGUF%20实时对比与浏览器%20WASM-515154?style=flat" alt="Playground" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-6E6E73?style=flat" alt="License: Apache-2.0" /></a>
 </p>
@@ -15,12 +15,12 @@
 
 ---
 
-# UnimeType Transliteration（`3.5 zh-en` 与 `3.0`）
+# UnimeType Transliteration（`3.5 zh-en` 与 `3.4`）
 
 本仓库提供 **UnimeType Transliteration** 开源端侧输入法权重的官方本地推理脚手架、`unimetype-convert-short-v3` 零提示词协议参考实现、Ollama 官方 `Modelfile` 以及本机延迟与准确率自测工具，全部模型基于非量化 BF16 `Qwen/Qwen3.5` 训练并以 Apache-2.0 开源：
 
-- **`Transliteration 3.5 zh-en`（`4B` 与 `9B`，最新中英专项）**：将 100% 参数容量专攻 **中文拼音 + 句内英文**。其中 **`3.5-zh-9B`** 在 `product-v2/chinese` 达到 **`87.2%`（`231/265`，`0` 损坏）**，**超越云端 `DeepSeek V4.1 Flash`（`84.5%`）**，`reconvert` 达 **`93.2%`**；**`3.5-zh-4B`** 在 Apple M5 Pro 上实测 **`P50 197 ms`**（快 2 倍），真实打字盲测 `zh_real_stress_60` 达 **`85.0%`（`51/60`）**。
-- **`Transliteration 3.0`（`0.8B` / `2B` / `4B` / `9B`）**：覆盖 **12 种语言 / 13 种输出模式**（中文、日文、印地语、阿拉伯语、俄语、希腊语、越南语及西/法/葡/德/意语）的全局端侧家族。
+- **`Transliteration 3.5 zh-en`（`4B` 与 `9B`，中英专项）**：将 100% 参数容量专攻 **中文拼音 + 句内英文**。其中 **`3.5-zh-9B`** 在 `product-v2/chinese` 达到 **`87.2%`（`231/265`，`0` 损坏）**，**超越云端 `DeepSeek V4.1 Flash`（`84.5%`）**，`reconvert` 达 **`93.2%`**；**`3.5-zh-4B`** 在 Apple M5 Pro 上实测 **`P50 197 ms`**（快 2 倍），真实打字盲测 `zh_real_stress_60` 达 **`85.0%`（`51/60`）**。
+- **`Transliteration 3.4`（`4B`，12 语种推荐主力）**：覆盖 **12 种语言 / 13 种输出模式**（中、日、印、阿、俄、希、越及西/法/葡/德/意语），配合端侧 `UMLT` v1 二进制词格在 12 语 `product-v2` 达到 **`74.0%`（`1,436/1,941`，`0 / 2,342` 损坏）**——**以不到一半的体积反超旧版 `3.0-9B`（`59.4%`）`+14.6 pp`**。（超轻量场景保留 `3.0-2B` 与 `3.0-0.8B`。）
 
 **[UnimeType](https://unimetype.com/zh)** 的核心定位只有一件事：**一个键盘输入多种语言，跨应用切换与日常打字再也不用切换键盘**。你可以把系统键盘固定在干净的英文 ASCII 状态——在 **Figma、Photoshop、Blender** 里按单键快捷键不会被中文候选框吃掉，在 **Overleaf** 里敲 `\cite{}` 和半角公式不会蹦出全角标点，打游戏按 **WASD / Shift** 不会突然切出输入法条，在 **WhatsApp / Excel** 报价单和**微信**工厂群之间来回切窗口也不用先看右上角输入法图标；需要输出母语或双语混排时，直接用拼音加英文一口气敲完，按一下 **Caps Lock / 转换** 即可就地成文。
 
@@ -50,14 +50,22 @@
 | **`3.5-zh-9B`** · 中英旗舰（`~5.7–7.3 GB`，`P50 401 ms`，**`pv2-zh 87.2%` 超越云端 DeepSeek**，`reconvert 93.2%`） | [`Transliteration-3.5-zh-9B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
 | **`3.5-zh-4B`** · 中英极速（`~2.7–3.4 GB`，**`P50 197 ms`**，**真实盲测 `stress60 85.0%`**，`trace_15 7/15`） | [`Transliteration-3.5-zh-4B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
 
-### 2. 12 语种全局家族 — `Transliteration 3.0` *（`v3.0`）*
+### 2. 12 语种通用线 — `Transliteration 3.4` *（推荐主力）* 与 `3.0` 超轻量档
 
 | 模型档位与适用硬件 | Apple Silicon (`MLX 6-bit`) | PyTorch / vLLM (`BF16 Safetensors`) | `llama.cpp` / Ollama / LM Studio (`GGUF`) |
 | --- | --- | --- | --- |
-| **`3.0-0.8B`** · 轻薄本、移动端与浏览器 WASM（约 `0.6–0.8 GB`） | [`Transliteration-3.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.4-4B`** · **12 语种推荐默认**（约 `2.7–3.4 GB`，**`74.0%` 反超 `3.0-9B` `+14.6 pp`**，`0` 损坏） | [`Transliteration-3.4-4B`](https://huggingface.co/UnimeType/Transliteration-3.4-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.4-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.4-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
 | **`3.0-2B`** · 紧凑笔记本（约 `1.4–2.1 GB`） | [`Transliteration-3.0-2B`](https://huggingface.co/UnimeType/Transliteration-3.0-2B) | [`2B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-Safetensors) | [`2B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`3.0-4B`** · 12 语种日常桌面主力（约 `2.7–3.5 GB`） | [`Transliteration-3.0-4B`](https://huggingface.co/UnimeType/Transliteration-3.0-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`3.0-9B`** · 12 语种旗舰离线（约 `5.7–7.5 GB`） | [`Transliteration-3.0-9B`](https://huggingface.co/UnimeType/Transliteration-3.0-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-0.8B`** · 轻薄本与浏览器 WASM（约 `0.6–0.8 GB`） | [`Transliteration-3.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
+
+<details>
+<summary>历史归档版本（在 Hugging Face 保持公开以兼容旧客户端与脚本）</summary>
+
+- **已由 `3.4-4B` 替代的 `v3.0`（`4B`、`9B`）**：[`3.0-4B`](https://huggingface.co/UnimeType/Transliteration-3.0-4B) · [`3.0-9B`](https://huggingface.co/UnimeType/Transliteration-3.0-9B)
+- **历史 `v2.0`（`0.8B`、`4B`、`9B`）**：[`2.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-2.0-0.8B) · [`2.0-4B`](https://huggingface.co/UnimeType/Transliteration-2.0-4B) · [`2.0-9B`](https://huggingface.co/UnimeType/Transliteration-2.0-9B)
+- **历史 `v1.0`（`4B`）**：[`Transliteration-4B`](https://huggingface.co/UnimeType/Transliteration-4B)
+
+</details>
 
 免安装浏览器直接试玩：**[UnimeType/Transliteration-Playground](https://huggingface.co/spaces/UnimeType/Transliteration-Playground)**。
 
@@ -78,17 +86,17 @@ cd transliteration
 
 ```bash
 ./runtimes/ollama/register_ollama.sh zh-9b   # 中英旗舰（或 zh-4b）
-./runtimes/ollama/register_ollama.sh 4b      # 12 语种主力（或 0.8b / 2b / 9b）
+./runtimes/ollama/register_ollama.sh 4b      # 12 语种推荐主力（3.4-4b；或 2b / 0.8b）
 ```
 
 - **Base URL**：`http://127.0.0.1:11434/v1`
-- **Model ID**：`transliteration-3.5-zh-9b` / `transliteration-3.5-zh-4b` / `transliteration-3.0-4b`
+- **Model ID**：`transliteration-3.5-zh-9b` / `transliteration-3.5-zh-4b` / `transliteration-3.4-4b`
 
 ### 2. LM Studio（Apple Silicon 自动选 `MLX 6-bit`，Windows/Linux 自动选 `GGUF`）
 
 ```bash
 ./runtimes/lmstudio/setup_lms.sh zh-9B       # 中英旗舰（或 zh-4B）
-./runtimes/lmstudio/setup_lms.sh 4B          # 12 语种主力（或 0.8B / 2B / 9B）
+./runtimes/lmstudio/setup_lms.sh 4B          # 12 语种推荐主力（3.4-4B；或 2B / 0.8B）
 ```
 
 - **Base URL**：`http://127.0.0.1:1234/v1`

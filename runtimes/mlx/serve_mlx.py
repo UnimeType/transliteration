@@ -25,10 +25,15 @@ TIER_REPOS: dict[str, str] = {
     "3.5-zh-4b": "UnimeType/Transliteration-3.5-zh-4B",
     "zh-9b": "UnimeType/Transliteration-3.5-zh-9B",
     "3.5-zh-9b": "UnimeType/Transliteration-3.5-zh-9B",
+    "4b": "UnimeType/Transliteration-3.4-4B",
+    "3.4-4b": "UnimeType/Transliteration-3.4-4B",
     "0.8b": "UnimeType/Transliteration-3.0-0.8B",
+    "3.0-0.8b": "UnimeType/Transliteration-3.0-0.8B",
     "2b": "UnimeType/Transliteration-3.0-2B",
-    "4b": "UnimeType/Transliteration-3.0-4B",
+    "3.0-2b": "UnimeType/Transliteration-3.0-2B",
+    "3.0-4b": "UnimeType/Transliteration-3.0-4B",
     "9b": "UnimeType/Transliteration-3.0-9B",
+    "3.0-9b": "UnimeType/Transliteration-3.0-9B",
 }
 
 

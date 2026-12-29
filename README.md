@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/UnimeType/transliteration/actions"><img src="https://github.com/UnimeType/transliteration/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-3.5--zh%20%26%203.0%20Models-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
+  <a href="https://huggingface.co/UnimeType"><img src="https://img.shields.io/badge/Hugging%20Face-3.5--zh%20%26%203.4%20Models-1D1D1F?style=flat" alt="Hugging Face Models" /></a>
   <a href="https://huggingface.co/spaces/UnimeType/Transliteration-Playground"><img src="https://img.shields.io/badge/Playground-Live%20GGUF%20%26%20Browser%20WASM-515154?style=flat" alt="Playground" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-6E6E73?style=flat" alt="License: Apache-2.0" /></a>
 </p>
@@ -15,12 +15,12 @@
 
 ---
 
-# UnimeType Transliteration (`3.5 zh-en` & `3.0`)
+# UnimeType Transliteration (`3.5 zh-en` & `3.4`)
 
 Official local inference launchers, `unimetype-convert-short-v3` reference client, Ollama `Modelfile`s, and reproducible smoke evaluation suite for **UnimeType Transliteration** — Apache-2.0 on-device input-method transliteration engines fine-tuned on unquantized BF16 `Qwen/Qwen3.5`:
 
-- **`Transliteration 3.5 zh-en` (`4B` & `9B`, Latest)** — Dedicated **Chinese Pinyin + English** bilingual specialists. **`3.5-zh-9B`** reaches **`87.2%` (`231/265`, `0` damaged)** on `product-v2/chinese` (surpassing cloud `DeepSeek V4.1 Flash` at `84.5%`) and **`93.2%`** on `reconvert`; **`3.5-zh-4B`** runs `2×` faster (`P50 197 ms` on M5 Pro) and hits **`85.0%` (`51/60`)** on the blind real-world typing stress suite.
-- **`Transliteration 3.0` (`0.8B`, `2B`, `4B`, `9B`)** — **12-language / 13-mode** global IME family covering Chinese, Japanese (`natural` & `kana`), Hindi, Arabic, Russian, Greek, Vietnamese, Spanish, French, Portuguese, German, and Italian.
+- **`Transliteration 3.5 zh-en` (`4B` & `9B`)** — Dedicated **Chinese Pinyin + English** bilingual specialists. **`3.5-zh-9B`** reaches **`87.2%` (`231/265`, `0` damaged)** on `product-v2/chinese` (surpassing cloud `DeepSeek V4.1 Flash` at `84.5%`) and **`93.2%`** on `reconvert`; **`3.5-zh-4B`** runs `2×` faster (`P50 197 ms` on M5 Pro) and hits **`85.0%` (`51/60`)** on the blind real-world typing stress suite.
+- **`Transliteration 3.4` (`4B`)** — Recommended **12-language / 13-mode** universal IME model covering Chinese, Japanese (`natural` & `kana`), Hindi, Arabic, Russian, Greek, Vietnamese, Spanish, French, Portuguese, German, and Italian. Hits **`74.0%` (`1,436/1,941`, `0 / 2,342` damaged)** with client-side `UMLT` v1 word lattices — beating our previous `3.0-9B` (`59.4%`) by **`+14.6 pp`** in half the RAM. (`3.0-2B` & `3.0-0.8B` remain available for `< 2 GB` / browser WASM.)
 
 **[UnimeType](https://unimetype.com)** gives you **one keyboard for all your languages — no switching keyboards across apps or mid-sentence**. Keep a single clean ASCII keyboard so single-key shortcuts in **Figma, Photoshop, or Blender** never get eaten by an active IME, `\cite{}` commands and half-width math symbols in **Overleaf / LaTeX** stay intact, **WASD / Shift** controls in games never trigger a candidate bar, **WhatsApp / Excel** quotes and **WeChat / LINE** chats never land in the wrong input state, and **Terminal / IDE / Vim** commands run cleanly — then press **Caps Lock / Convert** to convert phonetic drafts in place only when you want native script.
 
@@ -50,14 +50,22 @@ All repositories on Hugging Face ship with immutable Git tags and SHA-256 manife
 | **`3.5-zh-9B`** · Flagship (`~5.7–7.3 GB`, `P50 401 ms`, **`87.2%` `pv2-zh` beats cloud DeepSeek**, `93.2%` reconvert) | [`Transliteration-3.5-zh-9B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
 | **`3.5-zh-4B`** · Ultra-fast (`~2.7–3.4 GB`, **`P50 197 ms`**, **`85.0%` blind stress60**, `7/15` dogfood traces) | [`Transliteration-3.5-zh-4B`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.5-zh-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
 
-### 2. 12-Language Global Family — `Transliteration 3.0` *(`v3.0`)*
+### 2. 12-Language Universal — `Transliteration 3.4` *(Recommended)* & `3.0` Ultra-Light
 
 | Tier & Hardware Target | Apple Silicon (`MLX 6-bit`) | PyTorch / vLLM (`BF16 Safetensors`) | `llama.cpp` / Ollama / LM Studio (`GGUF`) |
 | --- | --- | --- | --- |
-| **`3.0-0.8B`** · Ultra-light laptops, mobile & browser WASM (`~0.6–0.8 GB`) | [`Transliteration-3.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.4-4B`** · **Recommended 12-language default** (`~2.7–3.4 GB`, **`74.0%` beats `3.0-9B` by `+14.6 pp`**, `0` damaged) | [`Transliteration-3.4-4B`](https://huggingface.co/UnimeType/Transliteration-3.4-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.4-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.4-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
 | **`3.0-2B`** · Compact laptop IME (`~1.4–2.1 GB`) | [`Transliteration-3.0-2B`](https://huggingface.co/UnimeType/Transliteration-3.0-2B) | [`2B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-Safetensors) | [`2B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-2B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`3.0-4B`** · Recommended everyday 12-language desktop IME (`~2.7–3.5 GB`) | [`Transliteration-3.0-4B`](https://huggingface.co/UnimeType/Transliteration-3.0-4B) | [`4B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-Safetensors) | [`4B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-4B-GGUF) (`Q4_K_M` · `Q8_0`) |
-| **`3.0-9B`** · Flagship 12-language offline IME (`~5.7–7.5 GB`) | [`Transliteration-3.0-9B`](https://huggingface.co/UnimeType/Transliteration-3.0-9B) | [`9B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-Safetensors) | [`9B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-9B-GGUF) (`Q4_K_M` · `Q8_0`) |
+| **`3.0-0.8B`** · Ultra-light laptops & browser WASM (`~0.6–0.8 GB`) | [`Transliteration-3.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B) | [`0.8B-Safetensors`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-Safetensors) | [`0.8B-GGUF`](https://huggingface.co/UnimeType/Transliteration-3.0-0.8B-GGUF) (`Q4_K_M` · `Q8_0`) |
+
+<details>
+<summary>Previous / superseded releases (kept public on Hugging Face for backwards compatibility)</summary>
+
+- **Superseded 12-language `v3.0` (`4B`, `9B`)** — replaced by `Transliteration-3.4-4B`: [`3.0-4B`](https://huggingface.co/UnimeType/Transliteration-3.0-4B) · [`3.0-9B`](https://huggingface.co/UnimeType/Transliteration-3.0-9B)
+- **Legacy `v2.0` (`0.8B`, `4B`, `9B`)**: [`2.0-0.8B`](https://huggingface.co/UnimeType/Transliteration-2.0-0.8B) · [`2.0-4B`](https://huggingface.co/UnimeType/Transliteration-2.0-4B) · [`2.0-9B`](https://huggingface.co/UnimeType/Transliteration-2.0-9B)
+- **Legacy `v1.0` (`4B`)**: [`Transliteration-4B`](https://huggingface.co/UnimeType/Transliteration-4B)
+
+</details>
 
 Try in browser without installing anything: **[UnimeType/Transliteration-Playground](https://huggingface.co/spaces/UnimeType/Transliteration-Playground)**.
 
@@ -78,17 +86,17 @@ Every launcher below registers a model identifier containing `transliteration-3.
 
 ```bash
 ./runtimes/ollama/register_ollama.sh zh-9b  # Chinese+English flagship (or zh-4b)
-./runtimes/ollama/register_ollama.sh 4b     # 12-language everyday (or 0.8b / 2b / 9b)
+./runtimes/ollama/register_ollama.sh 4b     # Recommended 12-language (3.4-4b; or 2b / 0.8b)
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:11434/v1`
-- **Model ID**: `transliteration-3.5-zh-9b` / `transliteration-3.5-zh-4b` / `transliteration-3.0-4b`
+- **Model ID**: `transliteration-3.5-zh-9b` / `transliteration-3.5-zh-4b` / `transliteration-3.4-4b`
 
 ### 2. LM Studio (`MLX 6-bit` on Apple Silicon · `GGUF` on Windows/Linux)
 
 ```bash
 ./runtimes/lmstudio/setup_lms.sh zh-9B      # Chinese+English flagship (or zh-4B)
-./runtimes/lmstudio/setup_lms.sh 4B         # 12-language everyday (or 0.8B / 2B / 9B)
+./runtimes/lmstudio/setup_lms.sh 4B         # Recommended 12-language (3.4-4B; or 2B / 0.8B)
 ```
 
 - **OpenAI Base URL**: `http://127.0.0.1:1234/v1`

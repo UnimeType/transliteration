@@ -2,7 +2,7 @@
 
 UnimeType gives you **one keyboard for all your languages — no switching keyboards across apps or mid-sentence**. Keep a clean ASCII layout for single-key shortcuts in Figma or Blender, `\cite{}` commands in Overleaf, WASD controls in games, and terminal/IDE workflows, then press **Caps Lock / Convert** to convert phonetic text in place.
 
-When paired with a local `Transliteration-3.5-zh` (Chinese + English) or `Transliteration-3.0` (12 languages) runtime on **macOS, Windows, or Linux**, 100% of inference runs in your own machine's memory (`127.0.0.1`) with zero UnimeType credit consumption.
+When paired with a local `Transliteration-3.5-zh` (Chinese + English), `Transliteration-3.4` (12 languages), or `Transliteration-3.0` (ultra-lightweight) runtime on **macOS, Windows, or Linux**, 100% of inference runs in your own machine's memory (`127.0.0.1`) with zero UnimeType credit consumption.
 
 ---
 
@@ -12,8 +12,7 @@ When paired with a local `Transliteration-3.5-zh` (Chinese + English) or `Transl
 | --- | --- | --- | --- | --- |
 | **`3.5-zh-9B`** *(zh-en Flagship)* | Chinese + English | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~5.7–7.3 GB` | 16–24 GB+ Macs & desktop GPUs — `87.2%` `pv2-zh` (**beats cloud DeepSeek V4.1 Flash**), `93.2%` reconvert |
 | **`3.5-zh-4B`** *(zh-en Fast)* | Chinese + English | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~2.7–3.4 GB` | Everyday Chinese + English (`P50 197 ms` on M5 Pro, `85.0%` real-typing stress blind suite) |
-| **`3.0-4B`** *(12-lang Everyday)* | 12 languages / 13 modes | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~2.7–3.5 GB` | Everyday Japanese, Hindi, Arabic, Russian, Greek, Vietnamese, European diacritics + Chinese |
-| **`3.0-9B`** *(12-lang Flagship)* | 12 languages / 13 modes | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~5.7–7.5 GB` | Maximum 12-language offline fidelity |
+| **`3.4-4B`** *(12-lang Recommended)* | 12 languages / 13 modes | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~2.7–3.4 GB` | Default for Japanese, Hindi, Arabic, Russian, Greek, Vietnamese, European diacritics + Chinese (`74.0%`, beats `3.0-9B`) |
 | **`3.0-2B` / `3.0-0.8B`** | 12 languages / 13 modes | MLX 6-bit (Mac) / GGUF `Q4_K_M` | `~0.6–2.1 GB` | 8 GB RAM laptops, ultra-low footprint, browser WASM |
 
 ---
@@ -23,7 +22,7 @@ When paired with a local `Transliteration-3.5-zh` (Chinese + English) or `Transl
 ### Option A: LM Studio (macOS / Windows / Linux GUI + CLI)
 
 ```bash
-./runtimes/lmstudio/setup_lms.sh zh-9B   # or zh-4B / 4B / 9B / 2B / 0.8B
+./runtimes/lmstudio/setup_lms.sh zh-9B   # or zh-4B / 4B (3.4-4B) / 2B / 0.8B
 ```
 
 - **Base URL**: `http://127.0.0.1:1234/v1`
@@ -33,7 +32,7 @@ When paired with a local `Transliteration-3.5-zh` (Chinese + English) or `Transl
 ### Option B: Ollama (`0.6+`)
 
 ```bash
-./runtimes/ollama/register_ollama.sh zh-4b   # or zh-9b / 4b / 9b / 2b / 0.8b
+./runtimes/ollama/register_ollama.sh zh-4b   # or zh-9b / 4b (3.4-4b) / 2b / 0.8b
 ```
 
 - **Base URL**: `http://127.0.0.1:11434/v1`
